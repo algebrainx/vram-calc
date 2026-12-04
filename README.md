@@ -140,6 +140,17 @@ activations = layers * batch*seq*hidden * 34 B            (16-bit, flash attenti
 python -m unittest discover -s tests
 ```
 
+## Docker
+
+A ready-made image is published on the GitHub Container Registry:
+
+```sh
+docker run --rm -v "$PWD:/work" ghcr.io/algebrainx/vram-calc fit --vram 24 --ram 32
+```
+
+The image contains only Python and this tool, runs as a non-root user and needs no network access.
+Build it yourself with `docker build -t vram-calc .`.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Deutsche Kurzfassung: [README.de.md](README.de.md).
