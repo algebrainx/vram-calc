@@ -62,6 +62,7 @@ Verdict: NEEDS partial CPU offload
 ## Example: fit
 
 ```
+$ python vramcalc.py context Llama-3.1-8B     # how memory grows from 2k to 128k context
 $ python vramcalc.py fit --vram 16 --ram 32
 Model                f16     q8_0     q6_k   q5_k_m   q4_k_m   q3_k_m     q2_k  best
 ---------------  -------  -------  -------  -------  -------  -------  -------  ----

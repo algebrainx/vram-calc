@@ -8,6 +8,7 @@ Eine einzelne Datei (`vramcalc.py`), keine Abhängigkeiten (nur Python-Standardb
 
 ```
 python vramcalc.py estimate llama3.1-8b --quant q4_k_m --ctx 8192 --gpu "RTX 4090" --ram 32
+python vramcalc.py context Llama-3.1-8B     # Speicherbedarf von 2k bis 128k Kontext
 python vramcalc.py fit --vram 16 --ram 32
 python vramcalc.py train llama3.1-8b --method qlora --grad-ckpt --vram 24
 python vramcalc.py gpus

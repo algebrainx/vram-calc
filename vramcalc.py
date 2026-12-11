@@ -597,6 +597,29 @@ def cmd_estimate(args):
     return 1 if res["verdict"] == "no" else 0
 
 
+CONTEXT_LENGTHS = [2048, 4096, 8192, 16384, 32768, 65536, 131072]
+
+
+def cmd_context(args):
+    """Show how KV cache and total memory grow with context length."""
+    model = resolve_model(args.model)
+    rows, data = [], []
+    for ctx in CONTEXT_LENGTHS:
+        res = estimate(model, args.quant, ctx, args.batch, args.kv_quant)
+        data.append({"ctx": ctx, "kv_cache_gib": res["kv_cache_gib"], "total_gib": res["total_gib"]})
+        rows.append((ctx, "%.2f" % res["kv_cache_gib"], "%.2f" % res["total_gib"]))
+    if args.json:
+        emit_json({"model": model.to_dict(), "quant": args.quant, "kv_quant": args.kv_quant,
+                   "batch": args.batch, "rows": data})
+    else:
+        print("%s, %s, batch %d, KV cache %s%s\n" % (
+            model.name, args.quant, args.batch, args.kv_quant,
+            "  [ROUGH: dims from size bucket]" if model.rough else ""))
+        print(fmt_table(rows, ("Context (tokens)", "KV cache GiB", "Total GiB")))
+        print("\n" + DISCLAIMER)
+    return 0
+
+
 def cmd_fit(args):
     gpu, vram, ram = resolve_target(args)
     if vram is None:
@@ -735,6 +758,12 @@ def build_parser():
     f = sub.add_parser("fit", parents=[common, target, kvopts],
                        help="matrix of preset models x quants")
     f.set_defaults(func=cmd_fit)
+
+    c = sub.add_parser("context", parents=[common, kvopts],
+                       help="how memory grows with context length (2k to 128k)")
+    c.add_argument("model", help="preset name, size like 7B, or path to config.json")
+    c.add_argument("--quant", default="q4_k_m", help="weight quant (default q4_k_m)")
+    c.set_defaults(func=cmd_context)
 
     t = sub.add_parser("train", parents=[common, target], help="memory estimate for fine-tuning")
     t.add_argument("model")

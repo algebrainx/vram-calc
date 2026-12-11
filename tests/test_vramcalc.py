@@ -298,6 +298,21 @@ class TestCli(unittest.TestCase):
         self.assertEqual(v.PRESETS["Llama-3.1-70B"][:4], (70.6, 80, 8, 128))
         self.assertEqual(v.PRESETS["Gemma-2-9B"][:4], (9.24, 42, 8, 256))
 
+    def test_context_table(self):
+        code, out, _ = run_cli("context", "Llama-3.1-8B", "--json")
+        self.assertEqual(code, 0)
+        rows = json.loads(out)["rows"]
+        self.assertEqual([r["ctx"] for r in rows][:3], [2048, 4096, 8192])
+        by = dict((r["ctx"], r) for r in rows)
+        self.assertAlmostEqual(by[8192]["kv_cache_gib"], 1.0, places=2)
+        self.assertAlmostEqual(by[16384]["kv_cache_gib"], 2 * by[8192]["kv_cache_gib"], places=2)
+        totals = [r["total_gib"] for r in rows]
+        self.assertEqual(totals, sorted(totals))
+        code, out, _ = run_cli("context", "Llama-3.1-8B", "--kv-quant", "q8_0")
+        self.assertEqual(code, 0)
+        self.assertIn("131072", out)
+        self.assertEqual(run_cli("context", "nonsense-model-xyz")[0], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
